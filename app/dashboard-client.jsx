@@ -321,7 +321,7 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
     <main className="app-shell">
       <aside className="sidebar">
         <div className="brand-lockup">
-          <Image src="/brand/tum20-logo.png" alt="TUM20 official logo" width={420} height={301} priority />
+          <Image src={`${basePath}/brand/tum20-logo.png`} alt="TUM20 official logo" width={420} height={301} priority />
           <div>
             <h1>Review Intelligence</h1>
             <p>BY BRANDBOOST INTELLIGENCE</p>
