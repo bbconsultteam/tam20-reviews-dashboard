@@ -7,7 +7,9 @@
     "build": "next build",
     "export": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "gbp:preflight": "node scripts/google-business-profile-preflight.mjs",
+    "gbp:oauth-url": "node scripts/google-business-profile-oauth-url.mjs"
   },
   "dependencies": {
     "next": "^16.2.9",

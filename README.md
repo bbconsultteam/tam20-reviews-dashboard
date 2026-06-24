@@ -12,8 +12,10 @@ This build is Stage 1-2 from the master brief:
 - Liquid-glass visual prototype
 - Official TUM20 logo asset
 - Overview, Reviews, Issues, Branches, Insights, Reports guardrail, Settings, and About sections
-- Negative signal scoring for low-star reviews and high-star reviews with complaint text
-- Mock issue workflow, review detail drawer, branch health score, and export guardrail
+- Branch rating movement dashboard
+- Filtered average rating by branch and selected time range
+- Review queue focused on customer review text, actual star rating, branch, and workflow status
+- Mock issue workflow, review detail drawer, and export guardrail
 - `noindex, nofollow` metadata
 
 Google Business Profile sync is intentionally not enabled yet. It requires Google approval, verified account access, OAuth setup, and production data retention review.
@@ -76,11 +78,22 @@ ADMIN_EDIT_PIN=
 CRON_SECRET=
 ```
 
+## Google Business Profile API Preflight
+
+The live API path is prepared, but GitHub Pages is static and cannot store secrets, run OAuth callbacks, or refresh tokens. Use these commands only in a secure local or backend environment:
+
+```bash
+npm run gbp:preflight
+npm run gbp:oauth-url
+```
+
+`gbp:preflight` checks whether the OAuth client, account id, and branch location ids are configured. `gbp:oauth-url` generates the Google consent URL for the `https://www.googleapis.com/auth/business.manage` scope.
+
 ## Security Notes
 
 - Do not put Google credentials in frontend code.
-- View Mode is public-link friendly, but internal operational fields should require Edit Mode in the production implementation.
-- Edit PIN must be checked server-side before any mutation is built.
+- GitHub Pages should stay frontend-only.
+- Any future write or reply action must be checked server-side before mutation is built.
 - Google-sourced review content needs retention configuration before production.
 - Current UI actions are prototype/local-state only.
 

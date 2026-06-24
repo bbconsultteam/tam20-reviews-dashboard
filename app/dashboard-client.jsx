@@ -8,15 +8,15 @@ const navItems = ["Overview", "Reviews", "Issues", "Branches", "Insights", "Repo
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const branchLabels = {
-  "chaengwattana-14": "Chaengwattana 14",
-  saimai: "Saimai",
-  donmueang: "Don Mueang",
-  "ratchada-sutthisan": "Ratchada-Sutthisan",
-  "on-nut-phatthanakan": "On Nut-Phatthanakan",
-  "ramintra-watcharapol": "Ramintra-Watcharapol",
-  "saphan-khwai-inthamara": "Saphan Khwai-Inthamara 12",
-  ratchaphruek: "Ratchaphruek",
-  "kaset-nawamin": "Kaset-Nawamin"
+  "chaengwattana-14": "แจ้งวัฒนะ 14",
+  saimai: "สายไหม",
+  donmueang: "ดอนเมือง",
+  "ratchada-sutthisan": "รัชดา-สุทธิสาร",
+  "on-nut-phatthanakan": "อ่อนนุช-พัฒนาการ",
+  "ramintra-watcharapol": "รามอินทรา-วัชรพล",
+  "saphan-khwai-inthamara": "สะพานควาย-อินทามระ 12",
+  ratchaphruek: "ราชพฤกษ์",
+  "kaset-nawamin": "เกษตร-นวมินทร์"
 };
 
 const datePresets = [
@@ -26,13 +26,6 @@ const datePresets = [
   { id: "custom", label: "Custom", days: null }
 ];
 
-const sentimentLabels = {
-  positive: "Positive",
-  neutral: "Neutral",
-  mixed: "Mixed",
-  negative: "Negative"
-};
-
 const replyLabels = {
   not_replied: "Not Replied",
   replied: "Replied",
@@ -41,6 +34,11 @@ const replyLabels = {
 
 function formatNumber(value) {
   return new Intl.NumberFormat("en-US").format(value);
+}
+
+function formatRating(value) {
+  if (!Number.isFinite(value)) return "N/A";
+  return value.toFixed(1);
 }
 
 function formatDate(review) {
@@ -76,12 +74,15 @@ function KpiCard({ label, value, sub, tone = "neutral" }) {
   );
 }
 
-function SeverityBadge({ severity }) {
-  return <span className={`badge severity-${severity}`}>{severity}</span>;
-}
+function StarRating({ rating, compact = false }) {
+  const safeRating = Number.isFinite(rating) ? Math.max(0, Math.min(5, Math.round(rating))) : 0;
 
-function SentimentBadge({ sentiment }) {
-  return <span className={`badge sentiment-${sentiment}`}>{sentimentLabels[sentiment]}</span>;
+  return (
+    <span className={compact ? "star-rating compact" : "star-rating"} aria-label={`${safeRating} star rating`}>
+      <span>{"★".repeat(safeRating)}{"☆".repeat(5 - safeRating)}</span>
+      <b>{Number.isFinite(rating) ? `${rating.toFixed(1)}` : "N/A"}</b>
+    </span>
+  );
 }
 
 function TopicPills({ topics }) {
@@ -106,7 +107,7 @@ function ReviewCard({ review, status, onStatusChange, onOpen, compact = false })
   const analysis = review.analysis;
 
   return (
-    <article className={`review-card ${analysis.severity} ${compact ? "compact" : ""}`}>
+    <article className={`review-card ${compact ? "compact" : ""}`}>
       <button type="button" className="review-click" onClick={() => onOpen(review)}>
         <p className="review-quote">{review.text}</p>
         <div className="review-top">
@@ -114,19 +115,17 @@ function ReviewCard({ review, status, onStatusChange, onOpen, compact = false })
             <strong>{getBranchLabel(review.branch)}</strong>
             <span>{review.author}</span>
           </div>
-          <b>{review.rating}.0</b>
+          <StarRating rating={review.rating} compact />
         </div>
         <div className="review-meta">
           <span>{formatDate(review)}</span>
-          <SentimentBadge sentiment={analysis.sentiment} />
-          <SeverityBadge severity={analysis.severity} />
-          {analysis.negativeSignal ? <span className="badge hot">Negative Signal</span> : null}
+          {analysis.negativeSignal ? <span className="badge hot">Needs Review</span> : null}
         </div>
         <TopicPills topics={analysis.topics} />
       </button>
 
       <div className="review-actions">
-        <span>Score {analysis.severityScore}</span>
+        <span>{replyLabels[analysis.replyStatus]}</span>
         <select value={status} onChange={(event) => onStatusChange(review.id, event.target.value)}>
           {statusOptions.map((option) => (
             <option value={option.id} key={option.id}>
@@ -140,6 +139,8 @@ function ReviewCard({ review, status, onStatusChange, onOpen, compact = false })
 }
 
 function BranchCard({ branch, selected, onSelect }) {
+  const movement = branch.ratingDelta >= 0 ? "up" : "down";
+
   return (
     <button type="button" className={`branch-card ${selected ? "active" : ""}`} onClick={() => onSelect(branch.id)}>
       <div>
@@ -149,10 +150,11 @@ function BranchCard({ branch, selected, onSelect }) {
       <strong>{getBranchLabel(branch)}</strong>
       <small>{branch.cluster}</small>
       <div className="branch-score">
-        <span>{branch.rating.toFixed(1)}</span>
-        <small>{formatNumber(branch.reviewCount)} reviews</small>
+        <span>{formatRating(branch.rating)}</span>
+        <small className={movement}>{branch.ratingDelta >= 0 ? "+" : ""}{branch.ratingDelta.toFixed(1)} vs previous period</small>
       </div>
-      <meter min="0" max="100" value={branch.branchHealth} />
+      <meter min="0" max="5" value={branch.rating} />
+      <small>{formatNumber(branch.reviewCount)} reviews</small>
     </button>
   );
 }
@@ -183,7 +185,7 @@ function ReviewDetailDrawer({ review, onClose }) {
                 <span>{formatDate(review)} · {review.source}</span>
                 <span>{review.author}</span>
               </div>
-              <b>{review.rating}.0</b>
+              <StarRating rating={review.rating} />
             </div>
             <TopicPills topics={review.analysis.topics} />
           </GlassPanel>
@@ -191,8 +193,8 @@ function ReviewDetailDrawer({ review, onClose }) {
           <GlassPanel>
             <p className="eyebrow">Issue Management</p>
             <div className="field-grid">
-              <span>Severity <b>{review.analysis.severity}</b></span>
-              <span>Priority <b>{review.analysis.priority}</b></span>
+              <span>Customer Rating <b>{review.rating}.0</b></span>
+              <span>Source <b>{review.source}</b></span>
               <span>Status <b>New</b></span>
               <span>Reply <b>{replyLabels[review.analysis.replyStatus]}</b></span>
             </div>
@@ -203,7 +205,7 @@ function ReviewDetailDrawer({ review, onClose }) {
           </GlassPanel>
 
           <GlassPanel>
-            <p className="eyebrow">Intelligence</p>
+            <p className="eyebrow">Internal Notes</p>
             <ul className="reason-list">
               {review.analysis.riskReasons.map((reason) => (
                 <li key={reason}>{reason}</li>
@@ -221,18 +223,88 @@ function ReviewDetailDrawer({ review, onClose }) {
   );
 }
 
-function ExportPreview({ editMode, filteredCount }) {
+function ExportPreview({ filteredCount }) {
   return (
     <GlassPanel className="export-preview" id="reports">
       <div>
         <p className="eyebrow">Export Guardrail</p>
         <h2>Filtered export preview</h2>
-        <p>View mode exports only public-safe review fields. Internal fields stay locked until edit mode is implemented server-side.</p>
+        <p>Exports include review text, branch, date, source, rating, reply status, and selected filters.</p>
       </div>
       <div className="export-box">
         <span>Estimated records</span>
         <strong>{filteredCount}</strong>
-        <small>{editMode ? "Internal fields allowed" : "Public-safe fields only"}</small>
+        <small>Ready for report use</small>
+      </div>
+    </GlassPanel>
+  );
+}
+
+function BranchRatingDashboard({ branches }) {
+  const sortedBranches = [...branches].sort((a, b) => b.rating - a.rating);
+
+  return (
+    <GlassPanel className="branch-rating-dashboard">
+      <div className="section-head">
+        <div>
+          <p className="eyebrow">Branch Rating Dashboard</p>
+          <h2>Rating movement by branch</h2>
+        </div>
+        <span className="count-pill">vs previous period</span>
+      </div>
+      <div className="rating-bars">
+        {sortedBranches.map((branch) => {
+          const deltaUp = branch.ratingDelta >= 0;
+
+          return (
+            <article className="rating-bar" key={branch.id}>
+              <div>
+                <strong>{getBranchLabel(branch)}</strong>
+                <span>{formatNumber(branch.reviewCount)} reviews</span>
+              </div>
+              <div className="rating-track" aria-hidden="true">
+                <span style={{ width: `${Math.min(100, (branch.rating / 5) * 100)}%` }} />
+              </div>
+              <div className="rating-score">
+                <b>{formatRating(branch.rating)}</b>
+                <small className={deltaUp ? "up" : "down"}>
+                  {deltaUp ? "+" : ""}{branch.ratingDelta.toFixed(1)}
+                </small>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </GlassPanel>
+  );
+}
+
+function FilterSummaryPanel({ averageRating, reviewCount, branchLabel, periodLabel }) {
+  return (
+    <GlassPanel className="filter-summary-panel">
+      <div className="section-head">
+        <div>
+          <p className="eyebrow">Filtered Rating</p>
+          <h2>{branchLabel}</h2>
+        </div>
+        <StarRating rating={averageRating} compact />
+      </div>
+      <div className="filter-summary-grid">
+        <article>
+          <span>Average Rating</span>
+          <strong>{formatRating(averageRating)}</strong>
+          <small>{reviewCount} filtered reviews</small>
+        </article>
+        <article>
+          <span>Selected Period</span>
+          <strong>{periodLabel}</strong>
+          <small>Updates when filters change</small>
+        </article>
+        <article>
+          <span>Selected Branch</span>
+          <strong>{branchLabel}</strong>
+          <small>Branch names stay in Thai for the team</small>
+        </article>
       </div>
     </GlassPanel>
   );
@@ -240,9 +312,7 @@ function ExportPreview({ editMode, filteredCount }) {
 
 export default function DashboardClient({ data, insights, reviews, branches }) {
   const [selectedBranchId, setSelectedBranchId] = useState("all");
-  const [selectedSentiment, setSelectedSentiment] = useState("all");
   const [selectedRating, setSelectedRating] = useState("all");
-  const [selectedSeverity, setSelectedSeverity] = useState("all");
   const [selectedDatePreset, setSelectedDatePreset] = useState("last_month");
   const [customStartDate, setCustomStartDate] = useState("2026-06-01");
   const [customEndDate, setCustomEndDate] = useState("2026-06-23");
@@ -253,7 +323,6 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
     const saved = window.localStorage.getItem("tam20-review-status-map");
     return saved ? JSON.parse(saved) : {};
   });
-  const [editMode, setEditMode] = useState(false);
   const [detailReview, setDetailReview] = useState(null);
 
   useEffect(() => {
@@ -282,9 +351,7 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
 
       return reviews.filter((review) => {
         const branchOk = selectedBranchId === "all" || review.branchId === selectedBranchId;
-        const sentimentOk = selectedSentiment === "all" || review.analysis.sentiment === selectedSentiment;
         const ratingOk = selectedRating === "all" || review.rating === Number(selectedRating);
-        const severityOk = selectedSeverity === "all" || review.analysis.severity === selectedSeverity;
         const dateOk = review.timestamp >= start && review.timestamp <= end;
         const normalizedKeyword = keyword.trim().toLowerCase();
         const keywordOk =
@@ -292,14 +359,14 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
           `${review.author} ${review.text} ${getBranchLabel(review.branch)}`
             .toLowerCase()
             .includes(normalizedKeyword);
-        return branchOk && sentimentOk && ratingOk && severityOk && dateOk && keywordOk;
+        return branchOk && ratingOk && dateOk && keywordOk;
       });
     },
-    [reviews, selectedBranchId, selectedSentiment, selectedRating, selectedSeverity, selectedDatePreset, customStartDate, customEndDate, keyword]
+    [reviews, selectedBranchId, selectedRating, selectedDatePreset, customStartDate, customEndDate, keyword]
   );
 
   const filteredActionReviews = useMemo(
-    () => filteredReviews.filter((review) => review.analysis.severityScore >= 40),
+    () => filteredReviews.filter((review) => review.rating <= 3 || review.analysis.negativeSignal),
     [filteredReviews]
   );
 
@@ -307,6 +374,27 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
     selectedBranchId === "all"
       ? insights.watchBranch
       : branches.find((branch) => branch.id === selectedBranchId) || branches[0];
+
+  const filteredAverageRating = useMemo(
+    () => {
+      if (filteredReviews.length === 0) return Number.NaN;
+      return filteredReviews.reduce((sum, review) => sum + review.rating, 0) / filteredReviews.length;
+    },
+    [filteredReviews]
+  );
+
+  const selectedPeriodLabel = useMemo(
+    () => {
+      if (selectedDatePreset === "custom") {
+        return `${customStartDate} to ${customEndDate}`;
+      }
+
+      return datePresets.find((preset) => preset.id === selectedDatePreset)?.label || "Selected Period";
+    },
+    [selectedDatePreset, customStartDate, customEndDate]
+  );
+
+  const selectedBranchLabel = selectedBranchId === "all" ? "All Branches" : getBranchLabel(selectedBranch);
 
   const statusCounts = useMemo(
     () =>
@@ -356,11 +444,8 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
               onChange={(event) => setKeyword(event.target.value)}
             />
             <button type="button">{selectedDatePreset === "custom" ? "Custom Range" : datePresets.find((preset) => preset.id === selectedDatePreset)?.label}</button>
-            <button type="button">{selectedBranchId === "all" ? "All Branches" : getBranchLabel(selectedBranch)}</button>
+            <button type="button">{selectedBranchLabel}</button>
             <button type="button">Export</button>
-            <button type="button" className={editMode ? "edit active" : "edit"} onClick={() => setEditMode((value) => !value)}>
-              {editMode ? "Exit Edit Mode" : "Enter Edit Mode"}
-            </button>
           </div>
         </header>
 
@@ -372,27 +457,29 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
                 <h2>Live review operations for 9 branches</h2>
               </div>
               <div className="rating-orb">
-                <span>Overall</span>
-                <strong>{insights.weightedRating}</strong>
+                <span>Filtered</span>
+                <strong>{formatRating(filteredAverageRating)}</strong>
                 <small>avg rating</small>
               </div>
             </div>
             <div className="health-strip">
               <div>
-                <span>Customer Experience Health</span>
-                <strong>{Math.round(branches.reduce((sum, branch) => sum + branch.branchHealth, 0) / branches.length)}%</strong>
+                <span>{selectedBranchLabel} · {selectedPeriodLabel}</span>
+                <strong>{filteredReviews.length} reviews</strong>
               </div>
-              <meter min="0" max="100" value={Math.round(branches.reduce((sum, branch) => sum + branch.branchHealth, 0) / branches.length)} />
+              <meter min="0" max="5" value={Number.isFinite(filteredAverageRating) ? filteredAverageRating : 0} />
             </div>
           </GlassPanel>
 
           <div className="kpi-grid">
-            <KpiCard label="New Reviews" value={insights.newReviews} sub="Current demo period" />
-            <KpiCard label="Negative Signals" value={insights.negativeSignals} sub={`${insights.mixedHighStars} high-star complaints`} tone="warning" />
-            <KpiCard label="Open Issues" value={insights.openIssues} sub={`${insights.criticalIssues} critical issues`} tone="danger" />
+            <KpiCard label="Filtered Reviews" value={filteredReviews.length} sub={selectedPeriodLabel} />
+            <KpiCard label="Needs Action" value={filteredActionReviews.length} sub="From selected filters" tone="warning" />
+            <KpiCard label="All Reviews" value={formatNumber(reviews.length)} sub="Loaded in current dataset" />
             <KpiCard label="Resolution Rate" value={`${insights.resolutionRate}%`} sub={`${insights.avgResolutionHours}h average`} tone="positive" />
           </div>
         </section>
+
+        <BranchRatingDashboard branches={branches} />
 
         <GlassPanel className="filter-panel">
           <div className="filter-row">
@@ -413,15 +500,6 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
                 <option value="all">All Ratings</option>
                 {[5, 4, 3, 2, 1].map((rating) => (
                   <option value={rating} key={rating}>{rating} Star</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>Severity</span>
-              <select value={selectedSeverity} onChange={(event) => setSelectedSeverity(event.target.value)}>
-                <option value="all">All Severity</option>
-                {["critical", "high", "medium", "low"].map((severity) => (
-                  <option value={severity} key={severity}>{severity}</option>
                 ))}
               </select>
             </label>
@@ -455,14 +533,14 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
               }} />
             </label>
           </div>
-          <div className="filter-group">
-            {["all", "positive", "mixed", "negative"].map((sentiment) => (
-              <FilterButton active={selectedSentiment === sentiment} onClick={() => setSelectedSentiment(sentiment)} key={sentiment}>
-                {sentiment === "all" ? "All Sentiment" : sentimentLabels[sentiment]}
-              </FilterButton>
-            ))}
-          </div>
         </GlassPanel>
+
+        <FilterSummaryPanel
+          averageRating={filteredAverageRating}
+          reviewCount={filteredReviews.length}
+          branchLabel={selectedBranchLabel}
+          periodLabel={selectedPeriodLabel}
+        />
 
         <section className="command-grid">
           <GlassPanel id="reviews" className="review-table primary-review-table">
@@ -478,11 +556,9 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
                 <thead>
                   <tr>
                     <th>Review</th>
+                    <th>Rating</th>
                     <th>Branch</th>
-                    <th>Sentiment</th>
-                    <th>Severity</th>
                     <th>Status</th>
-                    <th>Score</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -494,9 +570,8 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
                         </button>
                         <small>{review.author} · {formatDate(review)}</small>
                       </td>
+                      <td className="rating-cell"><StarRating rating={review.rating} compact /></td>
                       <td>{getBranchLabel(review.branch)}</td>
-                      <td><SentimentBadge sentiment={review.analysis.sentiment} /></td>
-                      <td><SeverityBadge severity={review.analysis.severity} /></td>
                       <td>
                         <select value={statusMap[review.id] || "new"} onChange={(event) => setReviewStatus(review.id, event.target.value)}>
                           {statusOptions.map((option) => (
@@ -504,7 +579,6 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
                           ))}
                         </select>
                       </td>
-                      <td>{review.analysis.severityScore}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -566,17 +640,14 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
           <div className="section-head">
             <div>
               <p className="eyebrow">Branch Performance</p>
-              <h2>Branch Health Comparison</h2>
+              <h2>Google rating comparison</h2>
             </div>
-            <span className="count-pill">Branch Health formula visible</span>
+            <span className="count-pill">Tap a branch to filter</span>
           </div>
           <div className="branch-grid">
             {branches.map((branch) => (
               <BranchCard branch={branch} selected={selectedBranchId === branch.id} onSelect={setSelectedBranchId} key={branch.id} />
             ))}
-          </div>
-          <div className="formula-note">
-            Branch Health = Rating Performance 30% + Sentiment Performance 20% + Issue Resolution 20% + Response Rate 15% + Repeat Issue Rate 15%
           </div>
         </GlassPanel>
 
@@ -607,14 +678,13 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
               </div>
             </div>
             <p className="summary-text">
-              In the current demo period, {getBranchLabel(insights.topBranch)} leads branch health at
-              {` ${insights.topBranch.branchHealth}%`}. {getBranchLabel(insights.watchBranch)} needs the closest watch.
-              The system detected {insights.negativeSignals} negative signals and {insights.mixedHighStars} high-star reviews with complaint language.
+              In the current demo period, {getBranchLabel(insights.topBranch)} has the strongest Google rating pattern.
+              {` ${getBranchLabel(insights.watchBranch)} `}needs closer operational follow-up based on recent review text and response status.
             </p>
           </GlassPanel>
         </section>
 
-        <ExportPreview editMode={editMode} filteredCount={filteredReviews.length} />
+        <ExportPreview filteredCount={filteredReviews.length} />
 
         <section id="settings" className="setup-grid">
           <GlassPanel>
