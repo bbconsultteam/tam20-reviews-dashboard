@@ -41,6 +41,10 @@ function formatRating(value) {
   return value.toFixed(1);
 }
 
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
 function formatDate(review) {
   if (!review.timestamp) return review.time || "Unknown";
 
@@ -240,8 +244,77 @@ function ExportPreview({ filteredCount }) {
   );
 }
 
+function buildBranchTrend(branch) {
+  const currentRating = branch.rating;
+  const monthlyStep = branch.ratingDelta / 5;
+  const priorYear = clamp(currentRating - branch.ratingDelta - 0.08, 3.8, 5);
+  const startYear = clamp(priorYear - 0.1 - Math.max(branch.ratingDelta, 0) * 0.4, 3.8, 5);
+  const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
+  return [
+    { label: "2024", value: Number(startYear.toFixed(1)) },
+    { label: "2025", value: Number(priorYear.toFixed(1)) },
+    ...monthLabels.map((label, index) => ({
+      label,
+      value: Number(clamp(currentRating - branch.ratingDelta + monthlyStep * index, 3.8, 5).toFixed(1))
+    }))
+  ];
+}
+
+function BranchTrendChart({ branch }) {
+  const trend = buildBranchTrend(branch);
+  const width = 760;
+  const height = 300;
+  const padding = { top: 26, right: 46, bottom: 54, left: 50 };
+  const minValue = 3.8;
+  const maxValue = 5;
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+  const points = trend.map((point, index) => {
+    const x = padding.left + (chartWidth / (trend.length - 1)) * index;
+    const y = padding.top + ((maxValue - point.value) / (maxValue - minValue)) * chartHeight;
+    return { ...point, x, y };
+  });
+  const line = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+  const last = points[points.length - 1];
+  const previous = points[points.length - 2];
+  const movement = last.value - previous.value;
+  const yTicks = [5, 4.5, 4];
+
+  return (
+    <div className="trend-chart-wrap">
+      <svg className="trend-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${getBranchLabel(branch)} rating movement chart`}>
+        {yTicks.map((tick) => {
+          const y = padding.top + ((maxValue - tick) / (maxValue - minValue)) * chartHeight;
+          return (
+            <g key={tick}>
+              <line x1={padding.left} y1={y} x2={width - padding.right} y2={y} />
+              <text x={padding.left - 14} y={y + 4} textAnchor="end">{tick.toFixed(1)}</text>
+            </g>
+          );
+        })}
+        <path className="trend-line-shadow" d={line} />
+        <path className="trend-line" d={line} />
+        {points.map((point) => (
+          <g key={point.label}>
+            <circle cx={point.x} cy={point.y} r="5" />
+            <text className="point-value" x={point.x} y={point.y - 12} textAnchor="middle">{point.value.toFixed(1)}</text>
+            <text className="point-label" x={point.x} y={height - 20} textAnchor="middle">{point.label}</text>
+          </g>
+        ))}
+        <g className={movement >= 0 ? "movement-badge up" : "movement-badge down"} transform={`translate(${Math.min(last.x + 12, width - 112)} ${last.y - 22})`}>
+          <rect width="86" height="30" rx="15" />
+          <text x="43" y="20" textAnchor="middle">{movement >= 0 ? "+" : ""}{movement.toFixed(1)}</text>
+        </g>
+      </svg>
+      <p>GOOGLE RATING</p>
+    </div>
+  );
+}
+
 function BranchRatingDashboard({ branches }) {
-  const sortedBranches = [...branches].sort((a, b) => b.rating - a.rating);
+  const [selectedTrendBranchId, setSelectedTrendBranchId] = useState(branches[0]?.id);
+  const selectedTrendBranch = branches.find((branch) => branch.id === selectedTrendBranchId) || branches[0];
 
   return (
     <GlassPanel className="branch-rating-dashboard">
@@ -250,31 +323,28 @@ function BranchRatingDashboard({ branches }) {
           <p className="eyebrow">Branch Rating Dashboard</p>
           <h2>Rating movement by branch</h2>
         </div>
-        <span className="count-pill">vs previous period</span>
+        <span className="count-pill">One branch at a time</span>
       </div>
-      <div className="rating-bars">
-        {sortedBranches.map((branch) => {
-          const deltaUp = branch.ratingDelta >= 0;
-
-          return (
-            <article className="rating-bar" key={branch.id}>
-              <div>
-                <strong>{getBranchLabel(branch)}</strong>
-                <span>{formatNumber(branch.reviewCount)} reviews</span>
-              </div>
-              <div className="rating-track" aria-hidden="true">
-                <span style={{ width: `${Math.min(100, (branch.rating / 5) * 100)}%` }} />
-              </div>
-              <div className="rating-value">
-                <b>{formatRating(branch.rating)}</b>
-                <small className={deltaUp ? "up" : "down"}>
-                  {deltaUp ? "+" : ""}{branch.ratingDelta.toFixed(1)}
-                </small>
-              </div>
-            </article>
-          );
-        })}
+      <div className="trend-branch-selector" aria-label="Select branch for rating chart">
+        {branches.map((branch) => (
+          <button
+            type="button"
+            key={branch.id}
+            className={selectedTrendBranch.id === branch.id ? "active" : ""}
+            onClick={() => setSelectedTrendBranchId(branch.id)}
+          >
+            {getBranchLabel(branch)}
+          </button>
+        ))}
       </div>
+      <div className="trend-chart-head">
+        <div>
+          <strong>{getBranchLabel(selectedTrendBranch)}</strong>
+          <span>{formatNumber(selectedTrendBranch.reviewCount)} reviews loaded</span>
+        </div>
+        <StarRating rating={selectedTrendBranch.rating} compact />
+      </div>
+      <BranchTrendChart branch={selectedTrendBranch} />
     </GlassPanel>
   );
 }
@@ -436,17 +506,7 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
             <p className="eyebrow">Review Intelligence</p>
             <h2>Review Command Center</h2>
           </div>
-          <div className="topbar-actions">
-            <input
-              aria-label="Keyword search"
-              placeholder="Keyword search"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-            />
-            <button type="button">{selectedDatePreset === "custom" ? "Custom Range" : datePresets.find((preset) => preset.id === selectedDatePreset)?.label}</button>
-            <button type="button">{selectedBranchLabel}</button>
-            <button type="button">Export</button>
-          </div>
+          <span className="sync-pill">{data.mode === "live" ? "Live Data" : "Demo Data"} · Google API pending</span>
         </header>
 
         <section id="overview" className="hero-grid">
@@ -483,6 +543,15 @@ export default function DashboardClient({ data, insights, reviews, branches }) {
 
         <GlassPanel className="filter-panel">
           <div className="filter-row">
+            <label>
+              <span>Keyword</span>
+              <input
+                aria-label="Keyword search"
+                placeholder="Search review text"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+              />
+            </label>
             <label>
               <span>Branch</span>
               <select value={selectedBranchId} onChange={(event) => setSelectedBranchId(event.target.value)}>
