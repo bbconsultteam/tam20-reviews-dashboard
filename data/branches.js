@@ -26,8 +26,7 @@ export const branches = [
     menuHighlights: ["ส้มตำลาว", "ปลาเผา", "ไข่ตุ๋นหม้อไฟทะเล"],
     topComplaints: ["Taste", "Food Quality", "Waiting Time"],
     positiveHighlights: ["ราคาไม่แรง", "ที่จอดรถ", "เมนูหลากหลาย"],
-    liveBusy: 30,
-    sentiment: "ฐานรีวิวใหญ่ แต่คะแนนต่ำกว่าสาขาอื่น ต้องจับตารสชาติและคุณภาพอาหารให้สม่ำเสมอ"
+    liveBusy: 30
   },
   {
     id: "saimai",
@@ -56,8 +55,7 @@ export const branches = [
     menuHighlights: ["หมูสามชั้นทอด", "ไข่ตุ๋นทะเลหม้อไฟลาวา", "ต้มยำทะเล"],
     topComplaints: ["Waiting Time", "Environment"],
     positiveHighlights: ["ดนตรีสด", "ราคา", "แอร์เย็น"],
-    liveBusy: 68,
-    sentiment: "เด่นเรื่องเมนูเยอะ ดนตรีสด และโปร เหมาะเป็นสาขา offer-led content"
+    liveBusy: 68
   },
   {
     id: "donmueang",
@@ -86,8 +84,7 @@ export const branches = [
     menuHighlights: ["ไก่ทอด", "ปลาช่อนลุยสวน", "ส้มตำ"],
     topComplaints: ["Food Quality", "Service", "Waiting Time"],
     positiveHighlights: ["โปรสาขา", "ดนตรีสด", "อาหารโดยรวม"],
-    liveBusy: 7,
-    sentiment: "ถูกชมเรื่องโปรและอาหารโดยรวม แต่มีรีวิวลบเรื่องปลาเผาและความพร้อมบริการ"
+    liveBusy: 7
   },
   {
     id: "ratchada-sutthisan",
@@ -116,8 +113,7 @@ export const branches = [
     menuHighlights: ["ส้มตำปลาร้า", "เนื้อย่าง", "แจ่วฮ้อน"],
     topComplaints: ["Waiting Time", "Environment", "Service"],
     positiveHighlights: ["ดนตรีสด", "ราคา", "เครื่องดื่ม"],
-    liveBusy: 12,
-    sentiment: "รีวิวบวกเรื่องดนตรีสดและราคา แต่ pain point เรื่องรออาหารยังโผล่ซ้ำ"
+    liveBusy: 12
   },
   {
     id: "on-nut-phatthanakan",
@@ -146,8 +142,7 @@ export const branches = [
     menuHighlights: ["คอหมูย่าง", "หมูยอทอด", "ปลานิลทอดกระเทียม"],
     topComplaints: ["Waiting Time", "Parking"],
     positiveHighlights: ["สนามเด็กเล่น", "ครอบครัว", "บรรยากาศ"],
-    liveBusy: 77,
-    sentiment: "คนพูดถึงปลานิลทอด พื้นที่ครอบครัว และบรรยากาศ เหมาะเป็นสาขา family hero"
+    liveBusy: 77
   },
   {
     id: "ramintra-watcharapol",
@@ -176,8 +171,7 @@ export const branches = [
     menuHighlights: ["ส้มตำ", "ลาบ", "น้ำตก", "โปรปลานิล"],
     topComplaints: ["Incorrect Order", "Service"],
     positiveHighlights: ["อาหารออกไว", "ราคาดี", "ที่จอดรถ"],
-    liveBusy: 0,
-    sentiment: "ราคาเข้าถึงง่ายและรีวิวบริการดี แต่มี negative signal เรื่องความผิดพลาดในออร์เดอร์"
+    liveBusy: 0
   },
   {
     id: "saphan-khwai-inthamara",
@@ -206,8 +200,7 @@ export const branches = [
     menuHighlights: ["หมูสะเต๊ะ", "ขนมจีนน้ำยา", "บุฟเฟต์"],
     topComplaints: ["Waiting Time", "Food Quality", "Service"],
     positiveHighlights: ["บุฟเฟต์", "น้ำจิ้มซีฟู้ด", "เจ้าของบริการดี"],
-    liveBusy: 100,
-    sentiment: "บริการถูกชมบ่อย แต่มีรีวิว critical เรื่องครัวและเวลารอที่ต้องจับตา"
+    liveBusy: 100
   },
   {
     id: "ratchaphruek",
@@ -236,8 +229,7 @@ export const branches = [
     menuHighlights: ["ปลานิลทอดกระเทียม", "ตำลาว", "ไก่ย่าง"],
     topComplaints: ["Environment"],
     positiveHighlights: ["บริการ", "ความสะอาด", "เมนูเยอะ"],
-    liveBusy: 0,
-    sentiment: "คะแนนสูงและรีวิวเยอะมาก เหมาะใช้เป็น benchmark ด้านบริการ ความสะอาด และเมนูขายดี"
+    liveBusy: 0
   },
   {
     id: "kaset-nawamin",
@@ -268,8 +260,7 @@ export const branches = [
     menuHighlights: ["ส้มตำทอด", "หมูยอทอด", "ยำผักกุ้งกรอบ"],
     topComplaints: ["Waiting Time"],
     positiveHighlights: ["พนักงานบริการดี", "อาหารออกไว", "บรรยากาศ"],
-    liveBusy: null,
-    sentiment: "สาขาใหม่คะแนนสูงมากและรีวิวสดใหม่ ต้องรักษาคุณภาพให้ต่อเนื่องหลังช่วงเปิดตัว"
+    liveBusy: null
   }
 ];
 

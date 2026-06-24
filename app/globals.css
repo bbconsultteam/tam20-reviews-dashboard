@@ -600,7 +600,7 @@ td select {
 }
 
 .rating-bar span,
-.rating-score small,
+.rating-value small,
 .filter-summary-grid small {
   color: var(--text-secondary);
 }
@@ -619,13 +619,13 @@ td select {
   background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary), var(--status-positive));
 }
 
-.rating-score {
+.rating-value {
   display: grid;
   justify-items: end;
   gap: 2px;
 }
 
-.rating-score b {
+.rating-value b {
   color: var(--brand-secondary);
   font-size: 24px;
 }
@@ -741,7 +741,7 @@ td select {
 }
 
 .branch-card > div:first-child,
-.branch-score {
+.branch-rating-value {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -760,7 +760,7 @@ td select {
   font-size: 20px;
 }
 
-.branch-score span {
+.branch-rating-value span {
   font-size: 30px;
   font-weight: 900;
   color: var(--brand-secondary);
@@ -1047,7 +1047,7 @@ td small {
     align-items: stretch;
   }
 
-  .rating-score,
+  .rating-value,
   .star-rating {
     justify-items: start;
   }

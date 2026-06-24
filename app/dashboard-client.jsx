@@ -149,7 +149,7 @@ function BranchCard({ branch, selected, onSelect }) {
       </div>
       <strong>{getBranchLabel(branch)}</strong>
       <small>{branch.cluster}</small>
-      <div className="branch-score">
+      <div className="branch-rating-value">
         <span>{formatRating(branch.rating)}</span>
         <small className={movement}>{branch.ratingDelta >= 0 ? "+" : ""}{branch.ratingDelta.toFixed(1)} vs previous period</small>
       </div>
@@ -265,7 +265,7 @@ function BranchRatingDashboard({ branches }) {
               <div className="rating-track" aria-hidden="true">
                 <span style={{ width: `${Math.min(100, (branch.rating / 5) * 100)}%` }} />
               </div>
-              <div className="rating-score">
+              <div className="rating-value">
                 <b>{formatRating(branch.rating)}</b>
                 <small className={deltaUp ? "up" : "down"}>
                   {deltaUp ? "+" : ""}{branch.ratingDelta.toFixed(1)}
